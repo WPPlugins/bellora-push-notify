@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.4
+- Fixed popups and the Dashboard preview being far too wide when the popup position is not Center (the card now keeps its width, 360px by default).
+- Campaigns tab shows the reason when a send fails (for example push keys that do not match old subscribers).
+
 ## 1.23.3
 - Premium features tab simplified: Premium features only, each with a preview; removed the tick boxes, the "Premium only" switch and the free-feature cards. Plugins page now shows Settings and Premium features links.
 

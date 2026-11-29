@@ -418,6 +418,12 @@ class WPPN_Notification_Sender {
 				$expired[] = $sub_id;
 			} else {
 				$failed++;
+				$last_problem = array(
+					'time'   => time(),
+					'status' => (int) $result['status'],
+					'error'  => isset( $result['error'] ) ? substr( (string) $result['error'], 0, 200 ) : '',
+					'host'   => (string) wp_parse_url( (string) $sub->endpoint, PHP_URL_HOST ),
+				);
 				if ( $debug ) {
 					error_log( sprintf(
 						'[Push Notify] send failed (send_id %d, status %s): %s',
@@ -427,6 +433,12 @@ class WPPN_Notification_Sender {
 					) );
 				}
 			}
+		}
+
+		if ( isset( $last_problem ) ) {
+			update_option( 'wppn_last_send_problem', $last_problem, false );
+		} elseif ( $sent > 0 ) {
+			delete_option( 'wppn_last_send_problem' );
 		}
 
 		if ( $expired ) {

@@ -627,7 +627,7 @@
 /* full-width bars only use the top or bottom part of the choice */
 .wppn-modal-overlay.wppn-design-2.wppn-pos-middle-left,.wppn-modal-overlay.wppn-design-2.wppn-pos-middle-right{ align-items: flex-end !important; }
 /* a little room from the edge (Dashboard > Distance from screen edge changes it) */
-.wppn-modal-overlay:not(.wppn-pos-center):not(.wppn-flush) .wppn-modal.wppn-modal { margin: var(--wppn-pos-gap, 16px) !important; max-width: calc(100% - 2 * var(--wppn-pos-gap, 16px)) !important; }
+.wppn-modal-overlay:not(.wppn-pos-center):not(.wppn-flush) .wppn-modal.wppn-modal { margin: var(--wppn-pos-gap, 16px) !important; max-width: min(var(--wppn-modal-w, 360px), calc(100% - 2 * var(--wppn-pos-gap, 16px))) !important; }
 .wppn-modal-overlay:is(.wppn-pos-bottom-left,.wppn-pos-bottom-center,.wppn-pos-bottom-right):not(.wppn-flush) .wppn-modal.wppn-modal{ margin-bottom: calc(var(--wppn-pos-gap, 16px) + env(safe-area-inset-bottom, 0px)) !important; }
 .wppn-modal-overlay:is(.wppn-pos-top-left,.wppn-pos-top-center,.wppn-pos-top-right):not(.wppn-flush) .wppn-modal.wppn-modal{ margin-top: calc(var(--wppn-pos-gap, 16px) + env(safe-area-inset-top, 0px)) !important; }
 /* sheets and the slim bar become rounded cards once they are moved */

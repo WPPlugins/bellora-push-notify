@@ -15,7 +15,7 @@
  * Plugin Name:       Bellora Push Notify
  * Plugin URI:        https://wppushnotify.com
  * Description:       Self-hosted web push notifications for WordPress. Subscribers and sending stay on your own server.
- * Version:           1.23.3
+ * Version:           1.23.4
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            SUJIT SHOW
@@ -103,7 +103,7 @@ if ( defined( 'WPPN_VERSION' ) ) {
 		}
 	}
 
-	define( 'WPPN_VERSION', '1.23.3' );
+	define( 'WPPN_VERSION', '1.23.4' );
 	define( 'WPPN_PLUGIN_FILE', __FILE__ );
 	define( 'WPPN_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'WPPN_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

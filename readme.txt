@@ -4,7 +4,7 @@ Tags: push notifications, web push, notifications, subscribers, browser notifica
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.23.3
+Stable tag: 1.23.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ The plugin stores, for each subscriber: the technical subscription address and k
 The plugin adds suggested wording to **Settings > Privacy > Policy Guide**.
 
 == Changelog ==
+
+= 1.23.4 =
+* Fixed popups and the Dashboard preview being far too wide when the popup position is not Center. Campaigns tab now explains why a send failed.
 
 = 1.23.3 =
 * Premium features tab simplified: Premium features only, with a preview for each; no tick boxes. Plugins page shows Settings and Premium features links.

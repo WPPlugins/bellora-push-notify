@@ -24,6 +24,27 @@ $has_queued    = $rows && wp_list_filter( $rows, array( 'status' => 'queued' ) )
 	<a class="button button-primary wppn-btn-primary" href="<?php echo esc_url( $this->tab_url( 'notification' ) ); ?>">Add Campaign</a>
 </div>
 
+<?php
+$wppn_problem = get_option( 'wppn_last_send_problem', array() );
+if ( is_array( $wppn_problem ) && ! empty( $wppn_problem['time'] ) ) :
+	$wppn_status = (int) ( $wppn_problem['status'] ?? 0 );
+	if ( in_array( $wppn_status, array( 401, 403 ), true ) ) {
+		$wppn_hint = 'The push service refused the key. This usually means the subscriber signed up under different push keys (for example after reinstalling the plugin). Ask them to subscribe again, or use Delete ALL subscribers on the Subscribers tab and subscribe again.';
+	} elseif ( 0 === $wppn_status ) {
+		$wppn_hint = 'Your server could not reach the push service. Check that your host allows outgoing HTTPS requests, then see the Compatibility tab.';
+	} elseif ( 413 === $wppn_status || 400 === $wppn_status ) {
+		$wppn_hint = 'The push service rejected the message. Try a shorter title and message.';
+	} else {
+		$wppn_hint = 'Open the Compatibility tab and check each line.';
+	}
+	?>
+	<div class="wppn-alert wppn-alert-amber" style="margin-bottom:16px">
+		<strong>The last send had a problem.</strong>
+		<?php echo esc_html( sprintf( 'Push service %1$s answered with code %2$d %3$s.', $wppn_problem['host'] ?: 'unknown', $wppn_status, $wppn_problem['error'] ? '(' . $wppn_problem['error'] . ')' : '' ) ); ?>
+		<?php echo esc_html( $wppn_hint ); ?>
+	</div>
+<?php endif; ?>
+
 <?php if ( ! $rows ) : ?>
 	<div class="wppn-empty">
 		<span class="dashicons dashicons-megaphone"></span>
