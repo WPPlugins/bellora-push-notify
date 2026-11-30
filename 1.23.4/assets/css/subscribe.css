@@ -1,0 +1,639 @@
+.wppn-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 999999;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.wppn-modal-overlay.wppn-open {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.wppn-modal {
+	background: #fff;
+	border-radius: 12px;
+	max-width: var(--wppn-modal-w, 360px);
+	width: 90%;
+	/* The width typed in Dashboard > Popup width is the card's real width, padding included,
+	   whatever box-sizing the theme uses. */
+	box-sizing: border-box;
+	padding: 24px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+	text-align: center;
+	transform: translateY(8px);
+	transition: transform 0.2s ease;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.wppn-modal-overlay.wppn-open .wppn-modal {
+	transform: translateY(0);
+}
+
+.wppn-modal-logo {
+	width: 56px;
+	height: 56px;
+	border-radius: 12px;
+	object-fit: cover;
+	margin: 0 auto 14px;
+	display: block;
+}
+
+.wppn-modal-title {
+	font-size: 16px;
+	font-weight: 600;
+	margin: 0 0 6px;
+	color: #1a1a1a;
+}
+
+.wppn-modal-body {
+	font-size: 14px;
+	color: #555;
+	margin: 0 0 20px;
+	line-height: 1.4;
+}
+
+.wppn-modal-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.wppn-modal-actions button {
+	box-sizing: border-box;
+	flex: 1;
+	padding: 10px 16px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid #d5d5d5;
+}
+
+.wppn-modal-later {
+	background: #fff;
+	color: #555;
+}
+
+.wppn-modal-allow {
+	background: var(--wppn-accent, #2563eb);
+	color: #fff;
+	border-color: var(--wppn-accent, #2563eb);
+}
+
+.wppn-modal-allow:hover {
+	filter: brightness(0.92);
+}
+
+.wppn-modal-later:hover {
+	background: #f5f5f5;
+}
+
+.wppn-bell-btn {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: #2563eb;
+	color: #fff;
+	border: none;
+	font-size: 22px;
+	line-height: 52px;
+	text-align: center;
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+	z-index: 999998;
+	padding: 0;
+}
+
+.wppn-bell-btn:hover {
+	background: #1d4ed8;
+}
+
+.wppn-bell-btn[data-state="denied"] {
+	background: #9ca3af;
+}
+
+.wppn-bell-btn[data-state="denied"]:hover {
+	background: #6b7280;
+}
+
+/* Subscribed (permission already granted) gets its own color + a small
+   checkmark badge, so it's visually distinct from "default" (not yet
+   subscribed) instead of both showing the exact same blue bell. */
+.wppn-bell-btn[data-state="granted"] {
+	background: #16a34a;
+}
+
+.wppn-bell-btn[data-state="granted"]:hover {
+	background: #15803d;
+}
+
+.wppn-bell-badge {
+	position: absolute;
+	top: -2px;
+	right: -2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	color: #16a34a;
+	font-size: 10px;
+	line-height: 16px;
+	text-align: center;
+	font-weight: 700;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.wppn-bell-tip {
+	/* Every layout-affecting property below is !important. This span is
+	   injected directly into the page's own DOM (inside whatever button/
+	   header markup the theme wraps it in), so it's exposed to the site's
+	   theme and page-builder CSS — many of which set broad, high-
+	   specificity typography resets like "span { line-height: 1.8 }" or
+	   "*, *::before { box-sizing: content-box }". Before this hardening,
+	   an inherited line-height from exactly that kind of host-page rule
+	   is what stretched "You're subscribed" across a tall box with huge
+	   gaps between words instead of a normal compact one-line tooltip —
+	   the same failure mode the line-height fix below already targets,
+	   just arriving from the theme instead of from .wppn-bell-btn. */
+	display: block !important;
+	position: absolute !important;
+	bottom: 62px !important;
+	right: 0 !important;
+	background: #1a1a1a !important;
+	color: #fff !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	/* Explicit line-height is the fix: without one, this span inherits
+	   .wppn-bell-btn's line-height (52/40/64px, set there to vertically
+	   center the bell glyph in a round button) — that's what was
+	   stretching "You're subscribed" across a tall box with huge gaps
+	   between words instead of a normal single-line tooltip. */
+	line-height: 1.4 !important;
+	white-space: normal !important;
+	word-break: normal !important;
+	overflow-wrap: break-word !important;
+	text-align: left !important;
+	/* Wide enough that short messages ("You're subscribed") always stay
+	   on one line, but capped relative to the viewport so longer
+	   messages (like the "blocked" tip) wrap tidily instead of running
+	   off the edge of a narrow phone screen. */
+	max-width: min(240px, calc(100vw - 24px)) !important;
+	/* Belt-and-braces alongside max-width: without an explicit width,
+	   this absolutely-positioned span (only "right" is set, not "left")
+	   is supposed to shrink-to-fit its content by default — but a theme
+	   rule as blunt as "span { width: 100% }" can still override that on
+	   some sites. width: max-content pins it to its actual text width
+	   (still capped by max-width above for the long "blocked" message),
+	   so it can't be stretched wide/full-width by an outside rule. */
+	width: max-content !important;
+	box-sizing: border-box !important;
+	margin: 0 !important;
+	padding: 9px 14px !important;
+	border-radius: 8px !important;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(4px);
+	transition: opacity 0.15s ease, transform 0.15s ease;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.wppn-bell-btn.wppn-tip-open .wppn-bell-tip {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* --- Bell size variants (medium = unchanged default, 52px) --- */
+.wppn-bell-btn.wppn-bell-size-small {
+	width: 40px;
+	height: 40px;
+	font-size: 17px;
+	line-height: 40px;
+}
+
+.wppn-bell-btn.wppn-bell-size-large {
+	width: 64px;
+	height: 64px;
+	font-size: 28px;
+	line-height: 64px;
+}
+
+/* --- Bell position variants (bottom-right = unchanged default) --- */
+.wppn-bell-btn.wppn-bell-pos-top-left {
+	top: 20px; bottom: auto; left: 20px; right: auto;
+}
+.wppn-bell-btn.wppn-bell-pos-top-center {
+	top: 20px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+}
+.wppn-bell-btn.wppn-bell-pos-top-right {
+	top: 20px; bottom: auto; left: auto; right: 20px;
+}
+.wppn-bell-btn.wppn-bell-pos-middle-left {
+	top: 50%; bottom: auto; left: 20px; right: auto; transform: translateY(-50%);
+}
+.wppn-bell-btn.wppn-bell-pos-middle-right {
+	top: 50%; bottom: auto; left: auto; right: 20px; transform: translateY(-50%);
+}
+.wppn-bell-btn.wppn-bell-pos-bottom-left {
+	bottom: 20px; top: auto; left: 20px; right: auto;
+}
+.wppn-bell-btn.wppn-bell-pos-bottom-center {
+	bottom: 20px; top: auto; left: 50%; right: auto; transform: translateX(-50%);
+}
+/* bottom-right needs no override — it's the base .wppn-bell-btn rule */
+
+/* Tooltip flips to below the bell when the bell sits in the top half. */
+.wppn-bell-pos-top-left .wppn-bell-tip,.wppn-bell-pos-top-center .wppn-bell-tip,.wppn-bell-pos-top-right .wppn-bell-tip{
+	bottom: auto;
+	top: 62px;
+}
+
+/* The tooltip was always anchored with right:0 (expanding leftward),
+   which is correct for a bell on the right side of the screen but runs
+   the text off the left edge of the viewport — unreadable — when the
+   bell itself sits on the left. Flip the anchor to expand rightward
+   instead for every left-side position. */
+.wppn-bell-pos-top-left .wppn-bell-tip,.wppn-bell-pos-middle-left .wppn-bell-tip,.wppn-bell-pos-bottom-left .wppn-bell-tip{
+	right: auto;
+	left: 0;
+}
+
+/* Safety net for narrow mobile screens: even correctly-anchored tips can
+   hit a viewport edge on a small phone. Let long messages wrap instead
+   of running off-screen unreadable. */
+.wppn-bell-tip {
+	max-width: min(70vw, 260px);
+	white-space: normal;
+}
+
+/* --- Toast (used for "connecting…" / permission-outcome feedback) --- */
+.wppn-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%) translateY(12px);
+	max-width: min(90vw, 420px);
+	background: #1a1a1a;
+	color: #fff;
+	font-size: 14px;
+	line-height: 1.4;
+	padding: 12px 18px;
+	border-radius: 8px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease, transform 0.2s ease;
+	z-index: 1000000;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.wppn-toast.wppn-open {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+	pointer-events: auto;
+}
+
+/* --- Modal size variants (medium = unchanged default, 360px) --- */
+.wppn-modal-size-small .wppn-modal {
+	max-width: 280px;
+	padding: 18px;
+}
+.wppn-modal-size-large .wppn-modal {
+	max-width: 440px;
+	padding: 30px;
+}
+
+/* --- Modal position variants (center = unchanged default) ---
+   Corner/edge positions keep the same dimmed backdrop, just move where
+   the card sits within it — a small, safe change from the existing
+   centered design, not a different interaction model. */
+.wppn-pos-top-left { align-items: flex-start; justify-content: flex-start; }
+.wppn-pos-top-right { align-items: flex-start; justify-content: flex-end; }
+.wppn-pos-bottom-left { align-items: flex-end; justify-content: flex-start; }
+.wppn-pos-bottom-center { align-items: flex-end; justify-content: center; }
+.wppn-pos-bottom-right { align-items: flex-end; justify-content: flex-end; }
+.wppn-pos-middle-left { align-items: center; justify-content: flex-start; }
+.wppn-pos-middle-right { align-items: center; justify-content: flex-end; }
+
+.wppn-pos-top-left .wppn-modal,.wppn-pos-top-right .wppn-modal,.wppn-pos-bottom-left .wppn-modal,.wppn-pos-bottom-center .wppn-modal,.wppn-pos-bottom-right .wppn-modal,.wppn-pos-middle-left .wppn-modal,.wppn-pos-middle-right .wppn-modal{
+	margin: 24px;
+}
+
+/* "Top center": the popup keeps its own design and sits in the middle of the top edge.
+   Only the Top bar and Bottom bar designs (10 and 2) are full-width bars. */
+.wppn-pos-top-center { align-items: flex-start; justify-content: center; }
+.wppn-pos-top-center .wppn-modal { margin: 24px; }
+
+/* --- Thank-you prompt: separate from the soft-ask modal, always
+   centered, always 2/3 of the viewport width (capped so it doesn't get
+   huge on large monitors), closed with an X rather than a decision. --- */
+.wppn-thankyou-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 999999;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+
+.wppn-thankyou-overlay.wppn-open {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.wppn-thankyou-card {
+	position: relative;
+	background: #fff;
+	border-radius: 12px;
+	width: 44vw;
+	max-width: 380px;
+	padding: 24px 22px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+	text-align: center;
+	transform: translateY(8px);
+	transition: transform 0.2s ease;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.wppn-thankyou-overlay.wppn-open .wppn-thankyou-card {
+	transform: translateY(0);
+}
+
+.wppn-thankyou-close {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	background: none;
+	border: none;
+	font-size: 22px;
+	line-height: 1;
+	color: #888;
+	cursor: pointer;
+	padding: 6px;
+}
+
+.wppn-thankyou-close:hover {
+	color: #333;
+}
+
+.wppn-thankyou-logo {
+	width: 56px;
+	height: 56px;
+	border-radius: 12px;
+	object-fit: cover;
+	margin: 0 auto 14px;
+	display: block;
+}
+
+.wppn-thankyou-title {
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	color: #1a1a1a;
+}
+
+.wppn-thankyou-body {
+	font-size: 14px;
+	color: #555;
+	margin: 0;
+	line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+	.wppn-thankyou-card {
+		width: 82vw;
+	}
+
+	/* Corner/edge-positioned popups (including bell-anchored opens, which
+	   always use one of these classes) keep a smaller margin on narrow
+	   screens so the card doesn't crowd into the edge or overlap the bell
+	   itself, and the card is allowed to use more of the available width
+	   instead of staying pinned to its desktop max-width. */
+	.wppn-pos-top-left .wppn-modal,.wppn-pos-top-center .wppn-modal,.wppn-pos-top-right .wppn-modal,.wppn-pos-bottom-left .wppn-modal,.wppn-pos-bottom-center .wppn-modal,.wppn-pos-bottom-right .wppn-modal,.wppn-pos-middle-left .wppn-modal,.wppn-pos-middle-right .wppn-modal{
+		margin: 12px;
+		width: calc(100% - 24px);
+	}
+}
+
+/* The bell picture (SVG). It takes the button's text colour and is sized from the button's font size. */
+.wppn-bell-btn .wppn-bell-svg {
+	width: 1em;
+	height: 1em;
+	display: inline-block;
+	vertical-align: middle;
+	margin-top: -3px;
+	pointer-events: none;
+}
+
+/* ==========================================================================
+   Popup designs (Dashboard > Popup design). Eight looks, all built to work on
+   a phone: they wrap instead of overflowing, buttons stay tappable, and the
+   layouts that sit at the screen edge respect the notch / home bar.
+   Design 1 is the original card and needs no extra rules.
+   Rules are written against ".wppn-design-N .wppn-modal" so the same CSS also
+   draws the previews on the Dashboard.
+   ========================================================================== */
+.wppn-modal-text { min-width: 0; }
+.wppn-modal-actions button { min-height: 40px; }
+
+/* 2 - Bottom bar: slim full-width strip, page stays usable behind it */
+.wppn-modal-overlay.wppn-design-2 { background: transparent; align-items: flex-end; justify-content: center; }
+.wppn-modal-overlay.wppn-design-2.wppn-open { pointer-events: none; }
+.wppn-design-2 .wppn-modal { pointer-events: auto; max-width: 100%; width: 100%; margin: 0; border-radius: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; text-align: left; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16); transform: translateY(100%); }
+.wppn-design-2 .wppn-modal-logo { margin: 0; width: 40px; height: 40px; flex: 0 0 40px; }
+.wppn-design-2 .wppn-modal-text { flex: 1 1 220px; }
+.wppn-design-2 .wppn-modal-title { margin: 0 0 2px; }
+.wppn-design-2 .wppn-modal-body { margin: 0; }
+.wppn-design-2 .wppn-modal-actions { flex: 1 1 220px; max-width: 300px; margin-left: auto; }
+
+/* Phones: bars and sheets always use the full width; corner placement never overflows. */
+@media (max-width: 600px) {
+	.wppn-design-2 .wppn-modal-actions { max-width: none; flex-basis: 100%; }
+}
+
+/* ==========================================================================
+   Bell icon + "no logo" support (all designs)
+   .wppn-modal-bell is a small bell picture. It stays hidden while a logo is
+   showing. When the site has no logo (or the logo fails to load) the script adds
+   .wppn-no-logo to the card and the bell takes the logo's place, so every design
+   still has a tidy icon. Designs 9 and 10 never show a logo or icon at all, and
+   designs 11, 12 and 14 always show the bell instead of the logo.
+   ========================================================================== */
+.wppn-modal-bell { display: none; align-items: center; justify-content: center; color: #fff; background: var(--wppn-accent, #2563eb); flex-shrink: 0; }
+.wppn-modal-bell .wppn-bell-svg { width: 52%; height: 52%; display: block; }
+.wppn-modal.wppn-no-logo .wppn-modal-bell { display: flex; width: 56px; height: 56px; border-radius: 12px; margin: 0 auto 14px; }
+
+/* Fallback bell sized and shaped to match each design's logo. */
+.wppn-design-2 .wppn-modal.wppn-no-logo .wppn-modal-bell { width: 40px; height: 40px; margin: 0; flex: 0 0 40px; }
+@keyframes wppn-ring { 0%,100%{ transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(0); } }
+
+/* ==========================================================================
+   Popup position: the Dashboard choice always wins, whichever design is picked.
+   (Designs 2, 8, 10, 11 and 12 have a natural edge to sit on, which is used only
+   when the position is "Center".) Same specificity as the design rules above and
+   later in the file, so these take over.
+   ========================================================================== */
+.wppn-modal-overlay.wppn-pos-top-left { align-items: flex-start; justify-content: flex-start; }
+.wppn-modal-overlay.wppn-pos-top-center { align-items: flex-start; justify-content: center; }
+.wppn-modal-overlay.wppn-pos-top-right { align-items: flex-start; justify-content: flex-end; }
+.wppn-modal-overlay.wppn-pos-middle-left { align-items: center; justify-content: flex-start; }
+.wppn-modal-overlay.wppn-pos-middle-right { align-items: center; justify-content: flex-end; }
+.wppn-modal-overlay.wppn-pos-bottom-left { align-items: flex-end; justify-content: flex-start; }
+.wppn-modal-overlay.wppn-pos-bottom-center { align-items: flex-end; justify-content: center; }
+.wppn-modal-overlay.wppn-pos-bottom-right { align-items: flex-end; justify-content: flex-end; }
+/* Bar designs (2 = bar, 10 = bar): always full width. Top positions put the bar at the top
+   of the screen, bottom positions at the bottom, and Center / middle keep the design's own edge. */
+.wppn-modal-overlay.wppn-design-2[class*="wppn-pos-middle"] { align-items: flex-end; }
+.wppn-modal-overlay.wppn-design-2[class*="wppn-pos-top"]:not(.wppn-open) .wppn-modal{ transform: translateY(-100%); }
+.wppn-design-2[class*="wppn-pos-top"] .wppn-modal { padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 14px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
+
+/* ==========================================================================
+   Logo choice (Dashboard > Customize): transparent or hidden
+   ========================================================================== */
+.wppn-logo-transparent .wppn-modal-logo {
+	background: transparent !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+	object-fit: contain;
+}
+.wppn-logo-none .wppn-modal-logo { display: none !important; }
+
+/* ==========================================================================
+   Customize: colours and sizes (variables are set from the Dashboard values)
+   ========================================================================== */
+.wppn-cu-bg .wppn-modal.wppn-modal { background: var(--wppn-cu-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.wppn-cu-title .wppn-modal-title { color: var(--wppn-cu-title) !important; }
+.wppn-cu-body .wppn-modal-body { color: var(--wppn-cu-body) !important; }
+.wppn-cu-tsize .wppn-modal-title { font-size: var(--wppn-cu-tsize) !important; }
+.wppn-cu-bsize .wppn-modal-body { font-size: var(--wppn-cu-bsize) !important; line-height: 1.5; }
+.wppn-cu-bell .wppn-modal-bell { color: var(--wppn-cu-bell) !important; }
+.wppn-cu-bellbg .wppn-modal-bell { background: var(--wppn-cu-bellbg) !important; }
+.wppn-cu-bellsize .wppn-modal-bell { width: var(--wppn-cu-bellsize) !important; height: var(--wppn-cu-bellsize) !important; flex: 0 0 var(--wppn-cu-bellsize) !important; }
+
+/* Dashboard previews: the same card, shown in place instead of fixed to the screen. */
+.wppn-preview-grid .wppn-pv .wppn-modal { max-width: 100%; width: 100%; margin: 0; transform: none; pointer-events: none; }
+
+/* ---- Optional extras: subscriber count line, trust line, sample notification ---- */
+.wppn-modal-proof { margin: -10px 0 18px; font-size: 12.5px; font-weight: 600; color: var(--wppn-accent, #2563eb); }
+.wppn-modal-trust { margin: 12px 0 0; font-size: 11.5px; line-height: 1.4; color: #6b7280; text-align: center; }
+.wppn-modal-preview { display: none; }
+/* Slim, browser-style and pill designs have no room for the extras. */
+.wppn-design-2 .wppn-modal-proof,.wppn-design-2 .wppn-modal-trust{ display: none; }
+
+
+/* 18 - Reward: green label above the headline, full-width Allow, quiet Later */
+.wppn-modal-badge { display: none; }
+
+/* 19 - Social proof bar: avatar dots, headline with your subscriber line, one button */
+.wppn-modal-avatars { display: none; }
+.wppn-modal-avatars > span { width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; background: var(--wppn-accent, #2563eb); }
+.wppn-modal-avatars > span:first-child { margin-left: 0; }
+.wppn-modal-avatars > span:nth-child(2) { background: #16a34a; }
+.wppn-modal-avatars > span:nth-child(3) { background: #f59e0b; }
+
+/* 20 - Interest chips: tap topics first, then Allow */
+.wppn-modal-chips { display: none; }
+.wppn-chip { box-sizing: border-box; padding: 6px 14px; border-radius: 999px; border: 1px solid #d5d5d5; background: #fff; color: #374151; font-family: inherit; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.wppn-chip[aria-pressed="true"] { background: var(--wppn-accent, #2563eb); border-color: var(--wppn-accent, #2563eb); color: #fff; }
+.wppn-chip:focus-visible { outline: 2px solid var(--wppn-accent, #2563eb); outline-offset: 2px; }
+
+/* Inline card: [wppn_subscribe_card] or <div data-wppn-inline-card> */
+.wppn-inline-card { box-sizing: border-box; display: flex; align-items: center; gap: 12px; margin: 20px 0; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; color: #0f172a; font-family: inherit; line-height: 1.4; }
+.wppn-inline-card .wppn-ic-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--wppn-accent, #2563eb); color: #fff; }
+.wppn-inline-card .wppn-ic-icon .wppn-bell-svg { width: 18px; height: 18px; }
+.wppn-inline-card .wppn-ic-text { flex: 1; min-width: 0; }
+.wppn-inline-card .wppn-ic-title { display: block; font-size: 15px; font-weight: 600; }
+.wppn-inline-card .wppn-ic-sub { display: block; font-size: 13px; color: #475569; }
+.wppn-inline-card .wppn-ic-btn { flex: none; box-sizing: border-box; border: 0; border-radius: 8px; padding: 9px 16px; background: var(--wppn-accent, #2563eb); color: #fff; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.wppn-inline-card .wppn-ic-btn:hover { filter: brightness(0.92); }
+@media (max-width: 480px) {
+	.wppn-inline-card { flex-wrap: wrap; }
+	.wppn-inline-card .wppn-ic-btn { width: 100%; }
+}
+
+/* 1.20.1 - text safety on phones: own line-height, wrapping and spacing, whatever the theme sets */
+.wppn-modal-title,.wppn-modal-body,.wppn-modal-proof,.wppn-modal-trust{ position: static; float: none; clear: none; min-width: 0; max-width: 100%; overflow-wrap: break-word; word-wrap: break-word; }
+.wppn-modal-title { line-height: 1.3; }
+.wppn-modal-body { line-height: 1.4; }
+.wppn-modal-proof { margin: 0 0 16px; line-height: 1.4; }
+.wppn-has-proof .wppn-modal-body { margin-bottom: 6px; }
+
+/* =====================================================================
+   1.21.0 - designs 21 to 37
+   All extra elements are hidden unless the matching design shows them.
+   ===================================================================== */
+.wppn-modal-list,.wppn-modal-person,.wppn-switch,.wppn-slide,.wppn-modal-toggles,.wppn-guide{ display: none; }
+.wppn-switch { position: relative; flex: none; width: 44px; height: 26px; box-sizing: border-box; border: 0; border-radius: 13px; padding: 0; background: #cbd5e1; cursor: pointer; transition: background 0.2s; }
+.wppn-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+.wppn-switch[aria-checked="true"] { background: var(--wppn-accent, #2563eb); }
+.wppn-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.wppn-switch:focus-visible,.wppn-slide-knob:focus-visible{ outline: 2px solid var(--wppn-accent, #2563eb); outline-offset: 2px; }
+.wppn-li { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 7px; font-size: 14px; line-height: 1.4; }
+.wppn-li-txt { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.wppn-slide-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 40px; color: var(--wppn-accent, #2563eb); font-size: 13px; pointer-events: none; }
+.wppn-slide-knob { position: absolute; left: 3px; top: 3px; width: 38px; height: 38px; box-sizing: border-box; border: 0; border-radius: 50%; padding: 0; background: var(--wppn-accent, #2563eb); color: #fff; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.wppn-slide-knob::before { content: "\2192"; font-size: 18px; line-height: 1; }
+.wppn-guiding .wppn-modal-logo,.wppn-guiding .wppn-modal .wppn-modal-bell,.wppn-guiding .wppn-modal-text,.wppn-guiding .wppn-modal-actions,.wppn-guiding .wppn-modal-trust,.wppn-guiding .wppn-modal-chips,.wppn-guiding .wppn-modal-preview{ display: none; }
+.wppn-guiding .wppn-guide { display: block; }
+.wppn-guide-arrow { display: block; width: 36px; height: 36px; margin: 0 auto 8px; color: var(--wppn-accent, #2563eb); }
+.wppn-guide-text { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.wppn-trow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.wppn-trow-txt { flex: 1; min-width: 0; }
+.wppn-trow-title { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.wppn-trow-desc { display: block; font-size: 12px; color: #6b7280; line-height: 1.4; }
+.wppn-trow .wppn-switch { display: block; }
+.wppn-person-av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--wppn-accent, #2563eb); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wppn-person-av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wppn-person-meta { min-width: 0; }
+.wppn-person-name { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.wppn-person-role { display: block; font-size: 12px; color: #6b7280; line-height: 1.3; }
+
+/* inline card badge (for example "Out of stock") */
+.wppn-inline-card .wppn-ic-badge { display: inline-block; margin: 0 0 4px; padding: 1px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 600; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+	.wppn-switch,.wppn-switch::after,.wppn-slide-knob{ transition: none !important; }
+}
+.wppn-has-minh .wppn-modal.wppn-modal { min-height: var(--wppn-box-minh) !important; box-sizing: border-box; }
+.wppn-has-radius .wppn-modal.wppn-modal { border-radius: var(--wppn-box-radius) !important; }
+.wppn-has-icon .wppn-modal-logo { width: var(--wppn-box-icon) !important; height: var(--wppn-box-icon) !important; }
+
+/* =====================================================================
+   1.22.1 - Popup position works for every design.
+   "Center" keeps each design's own place. Any other choice moves the box there.
+   ===================================================================== */
+.wppn-modal-overlay.wppn-pos-top-left { align-items: flex-start !important; justify-content: flex-start !important; }
+.wppn-modal-overlay.wppn-pos-top-center { align-items: flex-start !important; justify-content: center !important; }
+.wppn-modal-overlay.wppn-pos-top-right { align-items: flex-start !important; justify-content: flex-end !important; }
+.wppn-modal-overlay.wppn-pos-middle-left { align-items: center !important; justify-content: flex-start !important; }
+.wppn-modal-overlay.wppn-pos-middle-right { align-items: center !important; justify-content: flex-end !important; }
+.wppn-modal-overlay.wppn-pos-bottom-left { align-items: flex-end !important; justify-content: flex-start !important; }
+.wppn-modal-overlay.wppn-pos-bottom-center { align-items: flex-end !important; justify-content: center !important; }
+.wppn-modal-overlay.wppn-pos-bottom-right { align-items: flex-end !important; justify-content: flex-end !important; }
+/* full-width bars only use the top or bottom part of the choice */
+.wppn-modal-overlay.wppn-design-2.wppn-pos-middle-left,.wppn-modal-overlay.wppn-design-2.wppn-pos-middle-right{ align-items: flex-end !important; }
+/* a little room from the edge (Dashboard > Distance from screen edge changes it) */
+.wppn-modal-overlay:not(.wppn-pos-center):not(.wppn-flush) .wppn-modal.wppn-modal { margin: var(--wppn-pos-gap, 16px) !important; max-width: min(var(--wppn-modal-w, 360px), calc(100% - 2 * var(--wppn-pos-gap, 16px))) !important; }
+.wppn-modal-overlay:is(.wppn-pos-bottom-left,.wppn-pos-bottom-center,.wppn-pos-bottom-right):not(.wppn-flush) .wppn-modal.wppn-modal{ margin-bottom: calc(var(--wppn-pos-gap, 16px) + env(safe-area-inset-bottom, 0px)) !important; }
+.wppn-modal-overlay:is(.wppn-pos-top-left,.wppn-pos-top-center,.wppn-pos-top-right):not(.wppn-flush) .wppn-modal.wppn-modal{ margin-top: calc(var(--wppn-pos-gap, 16px) + env(safe-area-inset-top, 0px)) !important; }
+/* sheets and the slim bar become rounded cards once they are moved */
+.wppn-modal-overlay:not(.wppn-pos-center).wppn-sheet:not(.wppn-has-radius) .wppn-modal.wppn-modal { border-radius: 18px !important; }
+.wppn-modal-overlay:not(.wppn-pos-center).wppn-sheet .wppn-modal::before { display: none; }
+/* the edge tab (design 29) mirrors when it sits on the left */
+ .wppn-pos-middle-left,.wppn-pos-bottom-left) .wppn-modal{ border-radius: 0 14px 14px 0; transform: translateX(-100%); }
+ .wppn-pos-middle-left,.wppn-pos-bottom-left) .wppn-modal{ transform: none; }
+ .wppn-pos-middle-left,.wppn-pos-bottom-left) .wppn-modal .wppn-modal-bell{ left: auto; right: -34px; border-radius: 0 12px 12px 0; }
